@@ -1,0 +1,141 @@
+import React, { useState, useEffect } from 'react';
+import Navbar from './components/Navbar';
+import Hero from './components/Hero';
+import { DesignStep, DesignConfig } from './types';
+import { PRODUCT } from './constants';
+import { ChevronRight, ChevronLeft, RefreshCcw } from 'lucide-react';
+
+const App: React.FC = () => {
+  const [step, setStep] = useState<DesignStep>(0);
+
+  // Compute configuration based on current "Step"
+  const getConfig = (currentStep: DesignStep): DesignConfig => {
+    switch (currentStep) {
+      case 0: // Original State (Reference Image)
+        return {
+          layout: 'original',
+          theme: 'light',
+          accentColor: 'text-black',
+          logoColor: 'black',
+          shoeAngle: 0,
+          shoeFacing: 'right', // Original faces right
+          showBottomDetails: true,
+          imageSize: 'normal'
+        };
+      case 1: // "Clear content... image left... details aligned right... rotate facing content"
+        return {
+          layout: 'split',
+          theme: 'light',
+          accentColor: 'text-black',
+          logoColor: 'black',
+          shoeAngle: 0,
+          shoeFacing: 'left', // Facing content (which is on right)
+          showBottomDetails: true, // "Keep top nav... clear screen" (interpreted as clear *hero* clutter, keep structure)
+          imageSize: 'normal'
+        };
+      case 2: // "Eliminate extra details bottom... resize smaller... center hero"
+        return {
+          layout: 'centered',
+          theme: 'light',
+          accentColor: 'text-black',
+          logoColor: 'black',
+          shoeAngle: 0,
+          shoeFacing: 'right', // Reset facing for centered symmetry
+          showBottomDetails: false,
+          imageSize: 'small'
+        };
+      case 3: // "Dark mode... header vibrant orange... add to cart orange"
+        return {
+          layout: 'centered',
+          theme: 'dark',
+          accentColor: 'text-orange-500',
+          logoColor: 'white', // Not yet orange in prompt 3
+          shoeAngle: 0,
+          shoeFacing: 'right',
+          showBottomDetails: false,
+          imageSize: 'small'
+        };
+      case 4: // "Tilt shoes left 30 degrees..."
+        return {
+          layout: 'centered',
+          theme: 'dark',
+          accentColor: 'text-orange-500',
+          logoColor: 'white',
+          shoeAngle: -30,
+          shoeFacing: 'right',
+          showBottomDetails: false,
+          imageSize: 'small'
+        };
+      case 5: // "Modify Nike logo orange... cart orange"
+        return {
+          layout: 'centered',
+          theme: 'dark',
+          accentColor: 'text-orange-500',
+          logoColor: 'orange',
+          shoeAngle: -30,
+          shoeFacing: 'right',
+          showBottomDetails: false,
+          imageSize: 'small'
+        };
+      default:
+        return getConfig(0);
+    }
+  };
+
+  const config = getConfig(step);
+
+  const stepsDescription = [
+    "Original Reference",
+    "Layout: Split & Image Rotation",
+    "Layout: Centered & Clean",
+    "Theme: Dark Mode & Orange Accent",
+    "Transform: Tilt Shoe",
+    "Branding: Orange Logo & Cart"
+  ];
+
+  return (
+    <div className="relative w-full h-full min-h-screen font-sans antialiased overflow-x-hidden">
+      <Navbar config={config} />
+      <Hero product={PRODUCT} config={config} />
+
+      {/* Design Iterator Controls (Floating UI) */}
+      <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end space-y-2">
+        <div className="bg-white/90 backdrop-blur shadow-xl rounded-lg p-4 border border-gray-200 w-72">
+          <div className="flex justify-between items-center mb-3">
+             <h4 className="text-xs font-bold uppercase tracking-wider text-gray-500">Design Iteration</h4>
+             <span className="text-xs font-mono bg-gray-100 px-2 py-1 rounded">{step} / 5</span>
+          </div>
+          <p className="text-sm font-bold text-gray-900 mb-4 h-10 leading-tight">
+            {stepsDescription[step]}
+          </p>
+          
+          <div className="flex space-x-2">
+            <button 
+              onClick={() => setStep(0)}
+              className="p-2 rounded hover:bg-gray-100 text-gray-500"
+              title="Reset"
+            >
+              <RefreshCcw size={16} />
+            </button>
+            <button 
+              onClick={() => setStep(prev => Math.max(0, prev - 1) as DesignStep)}
+              disabled={step === 0}
+              className="flex-1 flex items-center justify-center px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded text-xs font-bold uppercase disabled:opacity-50 transition-colors"
+            >
+              <ChevronLeft size={14} className="mr-1"/> Prev
+            </button>
+            <button 
+              onClick={() => setStep(prev => Math.min(5, prev + 1) as DesignStep)}
+              disabled={step === 5}
+              className="flex-1 flex items-center justify-center px-3 py-2 bg-black text-white hover:bg-gray-800 rounded text-xs font-bold uppercase disabled:opacity-50 transition-colors"
+            >
+              Next <ChevronRight size={14} className="ml-1"/>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default App;
